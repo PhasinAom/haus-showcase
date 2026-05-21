@@ -80,17 +80,37 @@ export default function Story() {
         <div className="grid md:grid-cols-2 h-full">
 
           {/* ── Left: Text chapters ── */}
-          <div className="relative flex flex-col justify-center px-10 md:px-16 bg-[#FAFAFA]">
+          <div className="relative flex flex-col justify-center px-10 md:px-16 md:bg-[#FAFAFA]">
+
+            {/* Mobile: crossfading images as underlay */}
+            <div className="absolute inset-0 md:hidden overflow-hidden">
+              {chapters.map((ch, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute inset-0"
+                  style={{ opacity: chOpacities[i] }}
+                >
+                  <motion.img
+                    src={ch.img}
+                    alt={ch.alt}
+                    className="w-full h-full object-cover"
+                    style={{ y: imgY, scale: 1.08 }}
+                  />
+                </motion.div>
+              ))}
+              {/* Gradient overlay for text readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/85 via-[#09090B]/55 to-[#09090B]/25 pointer-events-none" />
+            </div>
 
             {/* Section label */}
-            <div className="absolute top-10 left-10 md:left-16">
-              <span className="text-xs tracking-[0.3em] uppercase text-[#A1A1AA]">
+            <div className="absolute top-10 left-10 md:left-16 z-10">
+              <span className="text-xs tracking-[0.3em] uppercase text-[#FAFAFA]/60 md:text-[#A1A1AA]">
                 01 — Our Story
               </span>
             </div>
 
             {/* Chapter dots */}
-            <div className="absolute bottom-10 left-10 md:left-16 flex gap-3 items-center">
+            <div className="absolute bottom-10 left-10 md:left-16 flex gap-3 items-center z-10">
               {dotOpacities.map((op, i) => (
                 <motion.span
                   key={i}
@@ -101,7 +121,7 @@ export default function Story() {
             </div>
 
             {/* Stacked chapters — all in DOM, opacity/y driven by scroll */}
-            <div className="relative">
+            <div className="relative z-10">
               {chapters.map((ch, i) => (
                 <motion.div
                   key={i}
@@ -113,13 +133,13 @@ export default function Story() {
                   </p>
 
                   <h2
-                    className="font-serif italic text-[#09090B] text-4xl md:text-5xl leading-tight mb-7 whitespace-pre-line"
+                    className="font-serif italic text-[#FAFAFA] md:text-[#09090B] text-4xl md:text-5xl leading-tight mb-7 whitespace-pre-line"
                     style={{ fontFamily: "var(--font-bodoni)" }}
                   >
                     {ch.heading}
                   </h2>
 
-                  <p className="text-[#3F3F46] text-sm leading-[1.85] max-w-sm">
+                  <p className="text-[#FAFAFA]/75 md:text-[#3F3F46] text-sm leading-[1.85] max-w-sm">
                     {ch.body}
                   </p>
                 </motion.div>
@@ -139,12 +159,12 @@ export default function Story() {
 
             {/* Gold accent line (grows from top) */}
             <motion.div
-              className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#CA8A04] origin-top"
+              className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#CA8A04] origin-top z-10"
               style={{ scaleY: lineScaleY }}
             />
           </div>
 
-          {/* ── Right: Crossfading images ── */}
+          {/* ── Right: Crossfading images (desktop only) ── */}
           <div className="relative hidden md:block overflow-hidden bg-[#E4E4E7]">
             {chapters.map((ch, i) => (
               <motion.div

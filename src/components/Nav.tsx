@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, useScroll, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
 
 const links = [
   { label: "Collection", href: "#collection" },
@@ -29,6 +29,7 @@ function getOpacity(i: number, hovered: number | null) {
 export default function Nav() {
   const [hovered, setHovered] = useState<number | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 72));
@@ -37,6 +38,7 @@ export default function Nav() {
   const mutedColor = scrolled ? "rgba(9,9,11,0.4)" : "rgba(250,250,250,0.4)";
 
   return (
+    <>
     <motion.header
       className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-8 md:px-14"
       style={{ height: 64 }}
@@ -138,8 +140,9 @@ export default function Nav() {
 
         {/* Mobile hamburger */}
         <motion.button
-          className="md:hidden flex flex-col gap-[5px] cursor-pointer"
+          className="md:hidden flex flex-col gap-[5px] cursor-pointer p-3 -mr-3 relative z-10"
           aria-label="Open menu"
+          onClick={() => setMenuOpen(true)}
           animate={{ color: textColor }}
         >
           <motion.span
@@ -153,5 +156,71 @@ export default function Nav() {
         </motion.button>
       </div>
     </motion.header>
+
+    {/* Mobile menu overlay */}
+    <AnimatePresence>
+      {menuOpen && (
+        <motion.div
+          className="fixed inset-0 z-[100] bg-[#09090B] flex flex-col"
+          initial={{ opacity: 0, y: -16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -16 }}
+          transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
+        >
+          {/* Header row */}
+          <div className="flex items-center justify-between px-8 h-16">
+            <a
+              href="#hero"
+              className="font-serif italic tracking-[0.12em] text-[#FAFAFA] text-xl"
+              style={{ fontFamily: "var(--font-bodoni)" }}
+              onClick={() => setMenuOpen(false)}
+            >
+              HAUS
+            </a>
+            <button
+              onClick={() => setMenuOpen(false)}
+              className="cursor-pointer p-3 -mr-3 text-[#FAFAFA]"
+              aria-label="Close menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <line x1="3" y1="3" x2="17" y2="17" stroke="currentColor" strokeWidth="1.4"/>
+                <line x1="17" y1="3" x2="3" y2="17" stroke="currentColor" strokeWidth="1.4"/>
+              </svg>
+            </button>
+          </div>
+
+          {/* Nav links */}
+          <nav className="flex flex-col px-8 pt-10 gap-7">
+            {links.map((link, i) => (
+              <motion.a
+                key={link.label}
+                href={link.href}
+                className="font-serif italic text-[#FAFAFA] text-4xl tracking-tight cursor-pointer"
+                style={{ fontFamily: "var(--font-bodoni)" }}
+                onClick={() => setMenuOpen(false)}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.08 + i * 0.07, duration: 0.35 }}
+              >
+                {link.label}
+              </motion.a>
+            ))}
+          </nav>
+
+          {/* Bottom row */}
+          <div className="mt-auto px-8 pb-12 flex items-center justify-between">
+            <span className="text-[#FAFAFA]/30 text-[10px] tracking-[0.35em] uppercase">SS26</span>
+            <a
+              href="#collection"
+              className="text-[#CA8A04] text-[10px] tracking-[0.28em] uppercase cursor-pointer"
+              onClick={() => setMenuOpen(false)}
+            >
+              Shop
+            </a>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+    </>
   );
 }
