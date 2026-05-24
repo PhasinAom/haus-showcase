@@ -18,6 +18,9 @@ const jost = Jost({
 export const metadata: Metadata = {
   title: "HAUS — Premium Clothing",
   description: "Elevated essentials. Considered collections.",
+  icons: {
+    icon: "/ChatGPT Image May 24, 2026 at 08_15_11 PM.png",
+  },
 };
 
 export default function RootLayout({
